@@ -1,0 +1,1 @@
+/home/alksndr/CleaningRobot/build/cleaning_robot_py/launch/spawn_robot.launch.py
