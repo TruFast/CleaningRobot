@@ -1,0 +1,272 @@
+# ============================================
+# C++ / CMake / Makefile / Meson / Ninja
+# ============================================
+
+# Каталоги сборки
+build/
+Build/
+out/
+bin/
+lib/
+obj/
+cmake-build-*/
+cmake-build-debug/
+cmake-build-release/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+install_manifest*.txt
+CTestTestfile.cmake
+Testing/
+_deps/
+compile_commands.json
+
+# Артефакты компиляции
+*.o
+*.obj
+*.lo
+*.la
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.out
+*.app
+*.elf
+*.bin
+*.hex
+
+# Отладочная информация и профилирование
+*.dSYM/
+*.dSYM.zip
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+*.profdata
+*.pdb
+*.ilk
+*.idb
+*.exp
+core
+core.*
+vgcore.*
+callgrind.out.*
+perf.data
+perf.data.old
+
+# Препроцессированные и ассемблерные файлы
+*.i
+*.ii
+*.s
+*.sx
+
+# ============================================
+# IDE и редакторы
+# ============================================
+
+# Visual Studio / Visual Studio Code
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.user
+*.userprefs
+*.ncb
+*.aps
+*.ipch
+*.tlog
+*.log
+ipch/
+
+# CLion / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Qt Creator
+*.pro.user
+*.pro.user.*
+*.qbs.user
+*.qbs.user.*
+*.autosave
+CMakeLists.txt.user*
+.qmake.stash
+.qmake.cache
+
+# Eclipse CDT
+.cproject
+.project
+.settings/
+.metadata/
+
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Code::Blocks
+*.cbp
+*.layout
+
+# KDevelop
+*.kdev4
+.kdev4/
+.kdev4.*
+
+# Dev-C++
+*.dev
+*.layout
+Makefile.win
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim / Neovim
+*.swp
+*.swo
+*.swn
+*~
+.\#*
+\#*\#
+.vim/
+.nvim/
+Session.vim
+Sessionx.vim
+
+# Emacs
+\#*\#
+.\#*
+*~
+.#*
+.\#*
+.dir-locals.el
+
+# Kate / KWrite
+*.kate-swp
+*.swp.*
+
+# ============================================
+# Пакетные менеджеры / зависимости
+# ============================================
+
+# vcpkg
+vcpkg_installed/
+
+# Conan
+conanbuildinfo.*
+conaninfo.txt
+conan.lock
+*.conan
+
+# Hunter
+_hunter/
+
+# CPM.cmake
+_cpm/
+
+# Bazel
+bazel-*
+MODULE.bazel.lock
+
+# ============================================
+# Документация и генерация
+# ============================================
+
+doxygen/
+docs/html/
+docs/latex/
+html/
+latex/
+*.pdf.tmp
+
+# ============================================
+# Тесты и покрытие
+# ============================================
+
+coverage/
+*.lcov
+lcov.info
+coverage.info
+.cache/
+.cache_clangd/
+compile_commands.json
+
+# ============================================
+# Прочее
+# ============================================
+
+# Логи
+*.log
+
+# Временные и резервные файлы
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*~
+*.old
+*.swp
+
+# Файлы, которые не должны попасть в репозиторий
+*.env
+.env
+.env.*
+secrets.*
+*.pem
+*.key
+
+# Архивы (если не храните их в репозитории)
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# OS-специфичные файлы
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Python / скрипты сборки
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Node.js (если используете для сборки/тулинга)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ============================================
+# Исключения (что НЕ игнорировать)
+# ============================================
+
+# Если у вас есть важные файлы в этих папках — раскомментируйте и укажите
+# !important/file.txt
+# !lib/vendor/library.a
