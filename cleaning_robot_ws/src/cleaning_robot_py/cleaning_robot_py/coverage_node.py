@@ -7,10 +7,11 @@ from rclpy.node import Node
 from nav_msgs.msg import Odometry, OccupancyGrid
 
 
-class CoverageNode(Node):
+class BrushTracker:
 
     def __init__(self):
-        super().__init__('coverage_node')
+        self.distance = 0.0
+        self.last_seen = {}
 
         # Размер ячейки учёта
         self.resolution = 0.05
@@ -38,29 +39,6 @@ class CoverageNode(Node):
 
         # Подготавливаем точки рабочей поверхности щётки
         self.brush_samples = self.create_brush_samples()
-
-        # Подписка на одометрию
-        self.odom_sub = self.create_subscription(
-            Odometry,
-            '/odom',
-            self.odom_callback,
-            10
-        )
-
-        # Публикация обработанной площади
-        self.coverage_pub = self.create_publisher(
-            OccupancyGrid,
-            '/coverage_map',
-            10
-        )
-
-        # Публикуем карту раз в секунду
-        self.timer = self.create_timer(
-            1.0,
-            self.publish_coverage
-        )
-
-        self.get_logger().info('Coverage node started')
 
     # ==========================================
     # СОЗДАНИЕ ТОЧЕК ЩЁТКИ
@@ -97,6 +75,13 @@ class CoverageNode(Node):
                     y
                 ))
 
+        # Swept discs of the rotating side brushes in base_link coordinates.
+        # 2 cm sampling is finer than the 5 cm coverage grid.
+        for center_y in (-0.17, 0.17):
+            for i in range(-6, 7):
+                for j in range(-6, 7):
+                    if i * i + j * j <= 36:
+                        samples.append((0.105 + 0.02 * i, center_y + 0.02 * j))
         return samples
 
     # ==========================================
@@ -158,9 +143,11 @@ class CoverageNode(Node):
 
         for cell in entered_cells:
 
-            self.visit_counts[cell] = (
-                self.visit_counts.get(cell, 0) + 1
-            )
+            # A side disc and the roller may both touch a cell on one pass.
+            if self.distance - self.last_seen.get(cell, -math.inf) >= 0.30:
+                self.visit_counts[cell] = self.visit_counts.get(cell, 0) + 1
+        for cell in current_cells:
+            self.last_seen[cell] = self.distance
 
         self.previous_brush_cells = current_cells
 
@@ -200,6 +187,7 @@ class CoverageNode(Node):
 
             yaw = old_yaw + angle_difference * t
 
+            self.distance += distance / steps
             self.update_brush(x, y, yaw)
 
     # ==========================================
@@ -256,9 +244,34 @@ class CoverageNode(Node):
 
         self.previous_pose = current_pose
 
-    # ==========================================
-    # ПУБЛИКАЦИЯ КАРТЫ УБОРКИ
-    # ==========================================
+
+class CoverageNode(Node, BrushTracker):
+    def __init__(self):
+        Node.__init__(self, 'coverage_node')
+        BrushTracker.__init__(self)
+        # Подписка на одометрию
+        self.odom_sub = self.create_subscription(
+            Odometry,
+            '/ground_truth',
+            self.odom_callback,
+            10
+        )
+
+        # Публикация обработанной площади
+        self.coverage_pub = self.create_publisher(
+            OccupancyGrid,
+            '/coverage_map',
+            10
+        )
+
+        # Публикуем карту раз в секунду
+        self.timer = self.create_timer(
+            1.0,
+            self.publish_coverage
+        )
+
+        self.get_logger().info('Coverage node started')
+
 
     def publish_coverage(self):
 
@@ -277,7 +290,7 @@ class CoverageNode(Node):
         msg = OccupancyGrid()
 
         msg.header.stamp = self.get_clock().now().to_msg()
-        msg.header.frame_id = 'odom'
+        msg.header.frame_id = 'world'
 
         msg.info.resolution = self.resolution
         msg.info.width = width

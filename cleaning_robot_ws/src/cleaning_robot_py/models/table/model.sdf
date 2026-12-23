@@ -1,0 +1,117 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <model name="table">
+
+    <static>true</static>
+
+    <!-- Столешница -->
+    <link name="tabletop">
+      <pose>0 0 0.71 0 0 0</pose>
+
+      <collision name="collision">
+        <geometry>
+          <box>
+            <size>1.2 0.8 0.08</size>
+          </box>
+        </geometry>
+      </collision>
+
+      <visual name="visual">
+        <geometry>
+          <box>
+            <size>1.2 0.8 0.08</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.45 0.25 0.12 1</ambient>
+          <diffuse>0.45 0.25 0.12 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Левая передняя ножка -->
+    <link name="leg_1">
+      <pose>-0.54 0.34 0.335 0 0 0</pose>
+
+      <collision name="collision">
+        <geometry>
+          <box><size>0.06 0.06 0.67</size></box>
+        </geometry>
+      </collision>
+
+      <visual name="visual">
+        <geometry>
+          <box><size>0.06 0.06 0.67</size></box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.18 0.1 1</ambient>
+          <diffuse>0.3 0.18 0.1 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Правая передняя ножка -->
+    <link name="leg_2">
+      <pose>0.54 0.34 0.335 0 0 0</pose>
+
+      <collision name="collision">
+        <geometry>
+          <box><size>0.06 0.06 0.67</size></box>
+        </geometry>
+      </collision>
+
+      <visual name="visual">
+        <geometry>
+          <box><size>0.06 0.06 0.67</size></box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.18 0.1 1</ambient>
+          <diffuse>0.3 0.18 0.1 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Левая задняя ножка -->
+    <link name="leg_3">
+      <pose>-0.54 -0.34 0.335 0 0 0</pose>
+
+      <collision name="collision">
+        <geometry>
+          <box><size>0.06 0.06 0.67</size></box>
+        </geometry>
+      </collision>
+
+      <visual name="visual">
+        <geometry>
+          <box><size>0.06 0.06 0.67</size></box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.18 0.1 1</ambient>
+          <diffuse>0.3 0.18 0.1 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Правая задняя ножка -->
+    <link name="leg_4">
+      <pose>0.54 -0.34 0.335 0 0 0</pose>
+
+      <collision name="collision">
+        <geometry>
+          <box><size>0.06 0.06 0.67</size></box>
+        </geometry>
+      </collision>
+
+      <visual name="visual">
+        <geometry>
+          <box><size>0.06 0.06 0.67</size></box>
+        </geometry>
+        <material>
+          <ambient>0.3 0.18 0.1 1</ambient>
+          <diffuse>0.3 0.18 0.1 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+  </model>
+</sdf>

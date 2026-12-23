@@ -1,38 +1,89 @@
 # CleaningRobot
 
-## Вспомогательные команды:
-### запуск симуляции
-source install/setup.bash
-ros2 launch cleaning_robot_py spawn_robot.launch.py
+Симуляция автономного робота-пылесоса на Python для **Ubuntu 24.04, ROS 2 Jazzy и Gazebo Harmonic**. Робот с дифференциальным приводом, лидаром, бампером и тремя щётками строит карту комнаты, объезжает мебель и самостоятельно завершает уборку.
 
-### сборка билда
+## Быстрый запуск
+
+Нужны ROS 2 Jazzy, Gazebo Harmonic, пакеты `ros_gz_sim`, `ros_gz_bridge`, `ros_gz_interfaces`, RViz2 и `colcon`. Из корня репозитория соберите пакет и запустите уборку с картой.
+
+```bash
+cd cleaning_robot_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-select cleaning_robot_py --symlink-install
+source install/setup.bash
+ros2 launch cleaning_robot_py spawn_robot.launch.py clean:=true rviz:=true
+```
 
-### Запуск движения
-ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.3}, angular: {z: 0.0}}" -r 10
-### Остановить движение
-ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.0}, angular: {z: 0.0}}" --once
+В каждом новом терминале подключайте окружение. Если репозиторий лежит в другом каталоге, замените путь.
 
-### Запустить ноду уборки
-ros2 run cleaning_robot_py cleaning_controller
-
-### mapping node
+```bash
 source /opt/ros/jazzy/setup.bash
 source ~/CleaningRobot/cleaning_robot_ws/install/setup.bash
-python3 ~/CleaningRobot/cleaning_robot_ws/src/cleaning_robot_py/cleaning_robot_py/mapping_node.py
+```
 
-### Map
-rviz2
+## Выбор комнаты
 
-### coverage node
-source /opt/ros/jazzy/setup.bash
-source ~/CleaningRobot/cleaning_robot_ws/install/setup.bash
-python3 ~/CleaningRobot/cleaning_robot_ws/src/cleaning_robot_py/cleaning_robot_py/coverage_node.py
+Все три мира используют комнату 8 × 6 м. По умолчанию робот появляется в центре. Для смены мира остановите текущий запуск сочетанием `Ctrl+C` и выполните одну из команд ниже.
 
-- Рабочая ROS 2-область находится в ~/CleaningRobot/cleaning_robot_ws.
-- Пакет робота: cleaning_robot_py.
-- Модель робота: models/cleaning_robot/model.sdf.
-- Модель комнаты уже создана: models/cleaning_room/model.sdf.
-- Существующий мир Gazebo: worlds/empty_test.sdf.
-- Файл запуска: launch/spawn_robot.launch.py.
+| Параметр | Расстановка мебели |
+|---|---|
+| [`world:=empty_test`](cleaning_robot_ws/src/cleaning_robot_py/worlds/empty_test.sdf) | Исходная комната со столом, шкафом и тумбой. Открывается по умолчанию. |
+| [`world:=room2`](cleaning_robot_ws/src/cleaning_robot_py/worlds/room2.sdf) | Мебель вдоль трёх стен, центр свободен. |
+| [`world:=room3`](cleaning_robot_ws/src/cleaning_robot_py/worlds/room3.sdf) | Два смещённых относительно друг друга стола с проходом по центру. Шкаф и тумба стоят в противоположных частях комнаты. |
+
+```bash
+# Вторая комната с картой
+ros2 launch cleaning_robot_py spawn_robot.launch.py world:=room2 clean:=true rviz:=true
+
+# Третья комната с ускорением
+ros2 launch cleaning_robot_py spawn_robot.launch.py world:=room3 clean:=true speed:=2.0
+```
+
+## Варианты запуска
+
+Параметры можно комбинировать. Список доступных аргументов выводит команда `ros2 launch cleaning_robot_py spawn_robot.launch.py --show-args`.
+
+| Аргумент | По умолчанию | Назначение |
+|---|---|---|
+| `world` | `empty_test` | Имя мира без расширения `.sdf` |
+| `clean` | `false` | Автоматически запустить контроллер уборки |
+| `rviz` | `false` | Открыть RViz с картой и маршрутом |
+| `headless` | `false` | Скрыть окно Gazebo, сохранив работу лидара |
+| `speed` | `1.0` | Желаемое ускорение симуляции. Фактическая скорость зависит от компьютера |
+| `x`, `y` | `0`, `0` | Начальная позиция в метрах относительно центра комнаты |
+| `yaw` | `0` | Начальная ориентация в радианах. При нуле робот смотрит вдоль оси +X |
+
+```bash
+# Только Gazebo, робот и мост ROS 2
+ros2 launch cleaning_robot_py spawn_robot.launch.py
+
+# Уборка без графических окон
+ros2 launch cleaning_robot_py spawn_robot.launch.py clean:=true headless:=true speed:=5.0
+
+# Другая начальная позиция и поворот примерно на 90°
+ros2 launch cleaning_robot_py spawn_robot.launch.py clean:=true x:=-1.0 y:=-1.2 yaw:=1.57
+```
+
+Если симуляция уже открыта с `clean:=false`, запустите уборку во втором терминале командой `ros2 run cleaning_robot_py cleaning_controller`. При `clean:=true` контроллер уже работает. Для старта выбирайте свободное место с запасом на поворот.
+
+## Как робот убирает
+
+1. **Строит карту.** Лидар передаёт расстояния через `/scan`, Gazebo сообщает позу через `/ground_truth`. Координаты мебели из SDF планировщику не передаются. При каждом запуске карта строится заново.
+2. **Обходит периметр.** Робот держит стену справа. По направлению замкнутого обхода отличает внешнюю границу от отдельно стоящей мебели.
+3. **Движется змейкой.** Направление меняется на каждой полосе. Шаг 15 см при ширине центральной щётки 18 см даёт перекрытие 3 см. Две вращающиеся боковые щётки выступают за корпус на 6 см.
+4. **Огибает мебель.** Во время уборки робот медленно подъезжает к новому препятствию до касания бампером, отъезжает и проходит вдоль контура. Затем продолжает полосы. Для перехода к пропущенным участкам используется поиск в ширину (BFS).
+5. **Завершает работу.** Когда достижимых непосещённых узлов больше нет, робот останавливается, контроллер сохраняет отчёт и завершает процесс. Gazebo остаётся открытым до `Ctrl+C`.
+
+## Карта и результаты
+
+При `rviz:=true` синяя линия показывает фактический путь. Светло-серые клетки ещё не убраны, зелёные пройдены один раз, оранжевые — повторно. Тёмно-серым показаны поверхности препятствий. Для ручной настройки RViz выберите `Fixed Frame = world`, добавьте `MarkerArray` с топиком `/cleaning_map_view` и `Path` с топиком `/cleaning_path`.
+
+Контроллер оценивает покрытие по следу трёх щёток на сетке 5 × 5 см. Доступная площадь зависит от карты лидара. Завершение маршрута не гарантирует 100% покрытия. Повторный проход засчитывается при возвращении щётки в клетку после перемещения робота минимум на 30 см с последнего касания этой клетки.
+
+Результаты добавляются в `~/.ros/cleaning_robot/runs.csv` или `$ROS_HOME/cleaning_robot/runs.csv`, если задана переменная `ROS_HOME`. Отчёт содержит статус, площадь, процент покрытия, повторы, время симуляции, длину пути и число запланированных и внеплановых касаний. Отдельно запускать узел учёта покрытия не требуется.
+
+## Шаг 7. Испытания
+
+[Методика и команды запуска](experiments/README.md) · [Результаты девяти уборок](experiments/results/README.md) · [Интерактивные карты](experiments/results/report.html) · [Таблица CSV](experiments/results/summary.csv)
+
+В каждом мире используются три начальные позы. После прогона отдельная программа сравнивает фактический след щёток с доступным полом по геометрии SDF. Для сравнения сохранены обе оценки покрытия, повторы, время симуляции, длина пути, плановые и внеплановые срабатывания бампера.

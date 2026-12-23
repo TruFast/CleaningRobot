@@ -270,3 +270,5 @@ yarn-error.log*
 # Если у вас есть важные файлы в этих папках — раскомментируйте и укажите
 # !important/file.txt
 # !lib/vendor/library.a
+!cleaning_robot_ws/src/cleaning_robot_py/models/*/model.sdf
+!cleaning_robot_ws/src/cleaning_robot_py/worlds/*.sdf
