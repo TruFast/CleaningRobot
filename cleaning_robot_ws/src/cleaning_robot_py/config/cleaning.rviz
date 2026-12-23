@@ -1,0 +1,40 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: world
+    Background Color: 36; 43; 53
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Cleaning area
+      Enabled: true
+      Topic:
+        Value: /cleaning_map_view
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Path
+      Name: Actual path
+      Enabled: true
+      Topic:
+        Value: /cleaning_path
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+      Color: 0; 119; 234
+      Line Style: Billboards
+      Line Width: 0.035
+      Buffer Length: 1
+      Pose Style: None
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Target Frame: world
+      Scale: 80
+      X: 0
+      Y: 0
+      Angle: 0

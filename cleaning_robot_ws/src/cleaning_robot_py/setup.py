@@ -14,11 +14,20 @@ setup(
         ('share/' + package_name, ['package.xml']),
         # + модели, миры и launch-файлы
         (os.path.join('share', package_name, 'models', 'cleaning_robot'),
-            glob('models/cleaning_robot/*')),
+            glob('models/cleaning_robot/model.*')),
+        (os.path.join('share', package_name, 'models', 'cleaning_room'),
+            glob('models/cleaning_room/model.*')),
+        (os.path.join('share', package_name, 'models', 'table'),
+            glob('models/table/model.*')),
+        (os.path.join('share', package_name, 'models', 'wardrobe'),
+            glob('models/wardrobe/model.*')),
+        (os.path.join('share', package_name, 'models', 'cabinet'),
+            glob('models/cabinet/model.*')),
         (os.path.join('share', package_name, 'worlds'),
-            glob('worlds/*')),
+            glob('worlds/*.sdf')),
+        (os.path.join('share', package_name, 'config'), glob('config/*.rviz')),
         (os.path.join('share', package_name, 'launch'),
-            glob('launch/*')),
+            glob('launch/*.launch.py')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -33,6 +42,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'cleaning_controller = cleaning_robot_py.cleaning_controller:main',
         ],
     },
 )

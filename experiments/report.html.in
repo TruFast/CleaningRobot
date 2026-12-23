@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CleaningRobot · Покрытие пола</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 4%;max-width:1300px;background:#f2f5f6;color:#172e3b;font:15px/1.5 system-ui,sans-serif}
+header,section,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}strong{color:#006651;letter-spacing:.08em}h1{font-size:clamp(25px,4vw,39px);line-height:1.15;letter-spacing:-.04em;margin:12px 0}
+h2{font-size:19px;margin:0 0 10px}p{color:#486170;margin:6px 0 16px}
+section{margin:18px 0}button{background:white;border:1px solid #bccbd0;padding:9px 16px;font:inherit;border-radius:8px;cursor:pointer;color:inherit}
+button[aria-pressed=true]{background:#153647;color:white;border-color:#153647}
+main{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+article{background:white;border:1px solid #dae2e5;border-radius:15px;padding:22px;min-width:0}
+figure{margin:0;position:relative}img{width:100%;display:block;image-rendering:pixelated}
+#pin{position:absolute;width:15px;height:15px;transform:translate(-50%,-50%);background:#143fc3;border:2px solid white;box-shadow:0 0 0 1px #143fc3;border-radius:50%}
+.legend{margin-top:14px;font-size:13px}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+#stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#stats div{padding:10px;background:#f3f7f7;border-radius:9px;font-size:13px;color:#49616d}
+b{display:block;color:#193643;font-size:clamp(19px,2.4vw,26px);font-variant-numeric:tabular-nums}
+#stats div:first-child b{color:#006651}#scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #e5e9ec;padding:9px 10px}th{font-size:13px;color:#566b74}
+td:first-child,th:first-child{text-align:left}tr.active{background:#e5f6f1}td button{background:transparent;padding:0;border:none;text-decoration:underline}
+footer{font-size:14px;color:#46606e;margin-top:18px}#note{margin:16px 0 0}
+@media(max-width:800px){main{grid-template-columns:1fr}article{padding:16px}body{padding:16px 3%}}
+</style>
+<header><strong>CLEANINGROBOT</strong><span>ROS 2 Jazzy · Gazebo Harmonic</span></header>
+<h1>Покрытие пола в трёх комнатах</h1>
+<p id="summary"></p>
+<section id="choices" aria-label="Выбор комнаты и старта"></section>
+<main>
+<article><h2 id="caption"></h2>
+<figure><img id="picture" alt="Распределение проходов щёток по полу"><span id="pin"></span></figure>
+<div class="legend">
+<span><i style="background:#44b698"></i>Один проход</span><span><i style="background:#f5bc57"></i>Повторно</span>
+<span><i style="background:#dd4e47"></i>Пропуск</span><span><i style="background:#243742"></i>Препятствие</span>
+<span><i style="background:#9aa8af"></i>Недоступно</span><span><i style="background:#143fc3"></i>Старт</span>
+</div></article>
+<article><h2 id="status"></h2><p id="pose"></p><div id="stats"></div><p id="note"></p></article>
+</main>
+<article style="margin-top:18px"><h2>Все запуски</h2><div id="scroll"><table>
+<thead><tr><th>Мир · старт</th><th>Итог</th><th>Покрытие</th><th>Повторы</th><th>Время</th><th>Путь, м</th><th>Касания</th><th>Внеплановые</th></tr></thead>
+<tbody id="rows"></tbody></table></div></article>
+<footer>Доступный пол рассчитан по геометрии SDF с шагом 2,5 см. След щёток записан с шагом 5 см.
+Повторы — доля убранной площади с двумя и более проходами. Время дано по часам симуляции.
+Касания включают все зарегистрированные эпизоды срабатывания переднего бампера. Внеплановые указаны отдельно.
+Один запуск на сочетание комнаты и позы. Выводы относятся к этим запускам.</footer>
+<script>
+const runs=__RECORDS__, maps=__MAPS__;
+const el=id=>document.getElementById(id);
+const fmt=(n,d=2)=>n.toFixed(d).replace('.',',');
+const duration=n=>Math.floor(Math.round(n)/60)+':'+String(Math.round(n)%60).padStart(2,'0');
+const result=r=>r.status==='completed'?'Завершено':'Прервано';
+const label=r=>r.world+' · '+r.start;
+const done=runs.filter(r=>r.status==='completed');
+el('summary').textContent='Завершено '+done.length+' из '+runs.length+' запусков. Выберите комнату и стартовую позу или нажмите на название запуска в таблице.';
+const worlds=[...new Set(runs.map(r=>r.world))], starts=[...new Set(runs.map(r=>r.start))];
+let current=runs[0];
+for(const value of [...worlds,...starts]){
+ const button=document.createElement('button');
+ button.textContent=starts.includes(value)?'Старт '+value:value;
+ button.onclick=()=>show(runs.findIndex(r=>r.world===(worlds.includes(value)?value:current.world)&&r.start===(starts.includes(value)?value:current.start)));
+ button.dataset.value=value;el('choices').append(button);
+}
+runs.forEach((r,i)=>{
+ const tr=el('rows').insertRow(),btn=document.createElement('button');btn.textContent=label(r);btn.onclick=()=>show(i);
+ tr.insertCell().append(btn);
+ for(const v of [result(r),fmt(r.coverage_pct)+'%',fmt(r.repeat_pct)+'%',duration(r.duration_s),fmt(r.distance_m,1),r.planned+r.unexpected,r.unexpected])tr.insertCell().textContent=v;
+});
+function show(i){
+ const r=current=runs[i];
+ for(const btn of el('choices').children)btn.setAttribute('aria-pressed',[r.world,r.start].includes(btn.dataset.value));
+ [...el('rows').rows].forEach((row,j)=>row.classList.toggle('active',i===j));
+ el('caption').textContent=label(r)+' · 8 × 6 м';
+ el('status').textContent=result(r);
+ el('picture').src='data:image/png;base64,'+maps[i];
+ el('pin').style.left=(50+r.x/8*100)+'%';el('pin').style.top=(50-r.y/6*100)+'%';
+ el('pose').textContent='X '+fmt(r.x,1)+' м · Y '+fmt(r.y,1)+' м · угол '+fmt(r.yaw)+' рад';
+ const data=[['Покрытие',fmt(r.coverage_pct)+'%'],['Повторы',fmt(r.repeat_pct)+'%'],
+ ['Убрано',fmt(r.covered_m2)+' м²'],['Пропущено',fmt(r.missed_m2)+' м²'],
+ ['Время',duration(r.duration_s)],['Длина пути',fmt(r.distance_m,1)+' м'],
+ ['Плановые касания',r.planned],['Внеплановые',r.unexpected]];
+ el('stats').replaceChildren();
+ for(const [name,value] of data){const box=document.createElement('div'),b=document.createElement('b');b.textContent=value;box.append(name,b);el('stats').append(box)}
+ el('note').textContent='По геометрии комнаты доступно '+fmt(r.reference_m2)+' м². Оценка по карте робота — '+fmt(r.map_m2)+' м²'+(r.map_pct===null?'.':', покрытие по ней — '+fmt(r.map_pct)+'%.');
+}
+show(0);
+</script>
+</html>
