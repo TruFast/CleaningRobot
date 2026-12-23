@@ -15,6 +15,14 @@ setup(
         # + модели, миры и launch-файлы
         (os.path.join('share', package_name, 'models', 'cleaning_robot'),
             glob('models/cleaning_robot/*')),
+        (os.path.join('share', package_name, 'models', 'cleaning_room'),
+            glob('models/cleaning_room/*')),
+        (os.path.join('share', package_name, 'models', 'table'),
+            glob('models/table/*')),
+        (os.path.join('share', package_name, 'models', 'wardrobe'),
+        glob('models/wardrobe/*')),
+        (os.path.join('share', package_name, 'models', 'cabinet'),
+            glob('models/cabinet/*')),
         (os.path.join('share', package_name, 'worlds'),
             glob('worlds/*')),
         (os.path.join('share', package_name, 'launch'),
@@ -33,6 +41,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'cleaning_controller = cleaning_robot_py.cleaning_controller:main',
         ],
     },
 )

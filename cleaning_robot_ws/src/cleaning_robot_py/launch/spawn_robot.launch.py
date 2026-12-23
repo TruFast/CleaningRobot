@@ -50,10 +50,17 @@ def generate_launch_description():
             '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
             # Одометрия
             '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+            # TF
+            '/model/cleaning_robot/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
             # Часы симуляции
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
             # Бампер (контактный датчик)
             '/world/empty_test/model/cleaning_robot/link/bumper_link/sensor/bumper_sensor/contact@ros_gz_interfaces/msg/Contacts[gz.msgs.Contacts',
+            # Лидар
+            '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+        ],
+        remappings=[
+            ('/model/cleaning_robot/tf', '/tf'),
         ],
         output='screen'
     )
